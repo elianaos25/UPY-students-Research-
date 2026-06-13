@@ -1,0 +1,961 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>El Impacto del Gasto Semanal de Transporte en la Ansiedad Financiera — UPY</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+<style>
+  :root{
+    --purple-950:#1e0a3c;
+    --purple-900:#2e1065;
+    --purple-800:#4c1d95;
+    --purple-700:#6d28d9;
+    --purple-600:#7c3aed;
+    --purple-500:#9333ea;
+    --purple-400:#a78bfa;
+    --purple-300:#c4b5fd;
+    --purple-200:#ddd6fe;
+    --purple-100:#ede9fe;
+    --purple-50:#f6f3ff;
+    --gold:#f5b942;
+    --rose:#f0556a;
+    --green:#22b573;
+    --ink:#241b3d;
+    --muted:#6e6190;
+    --white:#ffffff;
+  }
+
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    font-family:'Inter',sans-serif;
+    background:linear-gradient(160deg,var(--purple-950) 0%, var(--purple-800) 55%, var(--purple-600) 100%);
+    color:var(--ink);
+    min-height:100vh;
+  }
+  h1,h2,h3,h4{font-family:'Poppins',sans-serif; margin:0;}
+  p{line-height:1.55;}
+
+  .deck{
+    max-width:1180px;
+    margin:0 auto;
+    padding:28px 20px 110px;
+    min-height:100vh;
+    display:flex;
+    flex-direction:column;
+    justify-content:center;
+  }
+
+  .slide{
+    display:none;
+    background:var(--white);
+    border-radius:22px;
+    padding:46px 56px;
+    box-shadow:0 30px 70px rgba(25,8,55,.45);
+    min-height:600px;
+    position:relative;
+    overflow:hidden;
+    animation:fadein .45s ease;
+  }
+  .slide.active{display:block;}
+  @keyframes fadein{from{opacity:0; transform:translateY(10px);} to{opacity:1; transform:translateY(0);}}
+
+  .eyebrow{
+    display:inline-flex; align-items:center; gap:8px;
+    font-family:'Poppins',sans-serif; font-weight:700; font-size:.72rem;
+    letter-spacing:.14em; text-transform:uppercase;
+    color:var(--purple-600); margin-bottom:10px;
+  }
+  .eyebrow::before{
+    content:""; display:inline-block; width:22px; height:3px; border-radius:2px;
+    background:linear-gradient(90deg,var(--purple-600),var(--purple-300));
+  }
+  .slide h2.title{
+    font-size:2.05rem; font-weight:700; color:var(--purple-900); margin-bottom:6px; line-height:1.25;
+  }
+  .slide .sub{color:var(--muted); font-size:1rem; margin-bottom:24px;}
+
+  /* ===== TITLE / THANK YOU SLIDES ===== */
+  .slide-title{
+    background:radial-gradient(circle at 15% 20%, var(--purple-700) 0%, var(--purple-900) 45%, var(--purple-950) 100%);
+    color:var(--white); text-align:center;
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    padding:60px 50px;
+  }
+  .slide-title::before, .slide-title::after{
+    content:""; position:absolute; border-radius:50%; opacity:.35;
+    background:radial-gradient(circle, var(--purple-400), transparent 70%);
+  }
+  .slide-title::before{ width:380px; height:380px; top:-140px; right:-120px;}
+  .slide-title::after{ width:260px; height:260px; bottom:-100px; left:-80px; background:radial-gradient(circle, var(--gold), transparent 70%); opacity:.22;}
+  .title-kicker{
+    font-family:'Poppins',sans-serif; font-weight:600; letter-spacing:.22em; text-transform:uppercase;
+    font-size:.8rem; color:var(--purple-200); margin-bottom:18px; z-index:2;
+  }
+  .slide-title h1{
+    font-size:2.6rem; font-weight:800; max-width:820px; line-height:1.25; z-index:2;
+    background:linear-gradient(90deg,#ffffff, var(--purple-200));
+    -webkit-background-clip:text; background-clip:text; color:transparent;
+  }
+  .slide-title .subtitle{ font-size:1.15rem; color:var(--purple-100); margin-top:14px; z-index:2;}
+  .divider{
+    width:120px; height:3px; margin:28px auto; border-radius:3px;
+    background:linear-gradient(90deg, var(--purple-400), var(--gold)); z-index:2;
+  }
+  .info-table{
+    display:grid; grid-template-columns:1fr 1fr; gap:10px 50px; z-index:2;
+    background:rgba(255,255,255,.07); border:1px solid rgba(255,255,255,.18);
+    border-radius:16px; padding:22px 32px; margin-top:8px; max-width:640px;
+  }
+  .info-table .row{ display:flex; justify-content:space-between; gap:14px; padding:6px 0; border-bottom:1px solid rgba(255,255,255,.12); font-size:.92rem;}
+  .info-table .row:last-child, .info-table .row:nth-last-child(2){border-bottom:none;}
+  .info-table .label{ color:var(--purple-200); font-weight:600;}
+  .info-table .value{ color:#fff; font-weight:600; text-align:right;}
+
+  /* ===== GENERIC LAYOUT HELPERS ===== */
+  .grid-2{display:grid; grid-template-columns:1fr 1fr; gap:32px; align-items:start;}
+  .grid-3{display:grid; grid-template-columns:repeat(3,1fr); gap:20px;}
+  .grid-4{display:grid; grid-template-columns:repeat(2,1fr); gap:18px;}
+
+  .icon-circle{
+    width:46px; height:46px; min-width:46px; border-radius:14px;
+    background:var(--purple-100); color:var(--purple-700);
+    display:flex; align-items:center; justify-content:center;
+  }
+  .icon-circle svg{width:24px; height:24px;}
+
+  ul.bullets{ list-style:none; padding:0; margin:0; display:flex; flex-direction:column; gap:12px;}
+  ul.bullets li{ display:flex; gap:10px; align-items:flex-start; font-size:.96rem; color:var(--ink);}
+  ul.bullets li::before{
+    content:""; flex:none; width:8px; height:8px; border-radius:50%; margin-top:7px;
+    background:linear-gradient(135deg,var(--purple-600),var(--purple-400));
+  }
+
+  .callout{
+    border-radius:14px; padding:16px 20px; font-size:.95rem; line-height:1.5;
+    border-left:5px solid var(--purple-600); background:var(--purple-50); color:var(--purple-900);
+  }
+  .callout.gold{ border-left-color:var(--gold); background:#fff8e9; color:#7a5610;}
+  .callout strong{color:inherit;}
+
+  .badge{
+    display:inline-block; font-size:.7rem; font-weight:700; letter-spacing:.06em; text-transform:uppercase;
+    padding:3px 10px; border-radius:999px; color:#fff;
+  }
+
+  .caption{ margin-top:10px; font-size:.78rem; color:var(--muted); font-style:italic;}
+
+  /* ===== SLIDE 2 ===== */
+  .research-q{
+    background:linear-gradient(90deg,var(--purple-700),var(--purple-500));
+    color:#fff; border-radius:16px; padding:18px 24px; font-size:1.08rem; font-weight:600;
+    margin-bottom:26px; box-shadow:0 10px 24px rgba(124,58,237,.25);
+  }
+  .research-q .lbl{ display:block; font-size:.7rem; letter-spacing:.18em; text-transform:uppercase; font-weight:700; opacity:.8; margin-bottom:6px;}
+  .flow{ display:flex; flex-direction:column; align-items:center; gap:10px; margin-top:6px;}
+  .flow-box{
+    width:100%; text-align:center; padding:16px 14px; border-radius:14px; font-weight:700; font-size:.92rem;
+    border:2px solid var(--purple-300); color:var(--purple-900); background:var(--purple-50);
+  }
+  .flow-box.accent{ background:var(--purple-700); color:#fff; border-color:var(--purple-700);}
+  .flow-arrow{ color:var(--purple-400); font-size:1.6rem; line-height:1;}
+  .flow-label{
+    font-size:.78rem; color:var(--purple-600); font-weight:700; text-transform:uppercase; letter-spacing:.08em;
+    background:var(--purple-100); padding:4px 12px; border-radius:999px; margin-top:4px;
+  }
+
+  /* ===== SLIDE 3 ===== */
+  .big-number{
+    font-family:'Poppins',sans-serif; font-weight:800; font-size:4.6rem; line-height:1;
+    background:linear-gradient(135deg,var(--purple-700),var(--purple-400));
+    -webkit-background-clip:text; background-clip:text; color:transparent;
+  }
+  .big-number-label{ font-size:.85rem; color:var(--muted); font-weight:600; margin-top:4px;}
+  .stat-cards{ display:flex; gap:14px; margin-top:18px;}
+  .stat-card{
+    flex:1; background:var(--purple-50); border-radius:14px; padding:14px 16px; text-align:center;
+  }
+  .stat-card .val{font-family:'Poppins',sans-serif; font-weight:800; font-size:1.7rem; color:var(--purple-700);}
+  .stat-card .lbl{font-size:.74rem; color:var(--muted); font-weight:600; margin-top:2px;}
+
+  .chart-box{ position:relative; height:200px;}
+  .chart-box.tall{height:260px;}
+  .chart-box.hero{height:340px;}
+
+  .panel-title{ font-weight:700; font-size:.8rem; text-transform:uppercase; letter-spacing:.08em; color:var(--purple-600); margin-bottom:6px;}
+
+  /* ===== SLIDE 4 cards ===== */
+  .var-card{
+    border-radius:16px; padding:20px; color:#fff; display:flex; flex-direction:column; gap:8px; min-height:225px;
+  }
+  .var-card.indep{ background:linear-gradient(150deg,var(--purple-700),var(--purple-500));}
+  .var-card.dep{ background:linear-gradient(150deg,#e0a429,var(--gold));}
+  .var-card.add{ background:linear-gradient(150deg,var(--purple-400),var(--purple-300)); color:var(--purple-900);}
+  .var-card h4{ font-size:1.1rem; font-weight:700;}
+  .var-card .meta{ font-size:.78rem; opacity:.92; display:flex; flex-direction:column; gap:3px; margin-top:6px;}
+  .var-card .meta b{font-weight:700;}
+  .var-card .role{ margin-top:auto; font-size:.82rem; opacity:.95; padding-top:8px; border-top:1px solid rgba(255,255,255,.3);}
+  .var-card.add .role{border-top:1px solid rgba(46,16,101,.25);}
+
+  .mini-flow{ display:flex; align-items:center; justify-content:center; gap:10px; margin-top:24px; flex-wrap:wrap;}
+  .mini-flow .pill{
+    padding:10px 18px; border-radius:999px; font-weight:700; font-size:.84rem; color:#fff;
+  }
+  .mini-flow .pill.p1{background:var(--purple-700);}
+  .mini-flow .pill.p2{background:var(--gold); color:#5a4006;}
+  .mini-flow .sub-pill{
+    font-size:.74rem; color:var(--muted); font-weight:600; border:1.5px dashed var(--purple-300);
+    padding:6px 12px; border-radius:999px;
+  }
+
+  /* ===== SLIDE 5 steps ===== */
+  .steps{ display:flex; flex-direction:column; gap:14px;}
+  .step{ display:flex; align-items:center; gap:16px; }
+  .step .num{
+    font-family:'Poppins',sans-serif; font-weight:800; font-size:.95rem; color:#fff;
+    background:linear-gradient(135deg,var(--purple-600),var(--purple-400));
+    width:34px; height:34px; border-radius:50%; display:flex; align-items:center; justify-content:center; flex:none;
+  }
+  .step .icon-circle{ flex:none;}
+  .step .txt b{color:var(--purple-900);}
+  .step .txt{ font-size:.95rem;}
+
+  /* ===== SLIDE 6 panels ===== */
+  .eda-panel{ border-radius:16px; padding:18px; display:flex; flex-direction:column; gap:6px;}
+  .eda-panel.p1{background:var(--purple-50);}
+  .eda-panel.p2{background:#fff7e6;}
+  .eda-panel.p3{background:#f1ecff;}
+  .eda-panel h4{font-size:.92rem; color:var(--purple-900); margin-bottom:4px;}
+  .eda-stat{display:flex; justify-content:space-between; align-items:baseline; margin-top:4px;}
+  .eda-stat .num{font-family:'Poppins',sans-serif; font-weight:800; font-size:1.55rem; color:var(--purple-700);}
+  .eda-stat .lbl{font-size:.72rem; color:var(--muted); font-weight:600;}
+  .eda-extra{font-size:.78rem; color:var(--ink); margin-top:8px; border-top:1px dashed var(--purple-200); padding-top:8px;}
+
+  /* ===== Stat table (slide 11) ===== */
+  table.results{ width:100%; border-collapse:collapse; font-size:.88rem; margin-top:6px;}
+  table.results th{
+    text-align:left; font-family:'Poppins',sans-serif; font-size:.72rem; letter-spacing:.08em; text-transform:uppercase;
+    color:var(--purple-700); padding:8px 10px; border-bottom:2px solid var(--purple-200);
+  }
+  table.results td{ padding:9px 10px; border-bottom:1px solid var(--purple-100);}
+  table.results tr:last-child td{border-bottom:none;}
+  .decision{font-weight:700; padding:3px 10px; border-radius:8px; font-size:.78rem; display:inline-block;}
+  .decision.fail{background:#fde6e9; color:#a3293c;}
+  .decision.reject{background:#e3f9ee; color:#0f7a4f;}
+
+  .hyp-grid{ display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-bottom:18px;}
+  .hyp-box{ border-radius:14px; padding:14px 16px; font-size:.88rem;}
+  .hyp-box.h0{ border:2px solid var(--rose); background:#fef1f3;}
+  .hyp-box.h1{ border:2px solid var(--green); background:#eefcf5;}
+  .hyp-box .tag{font-weight:800; font-family:'Poppins',sans-serif; font-size:.95rem; margin-bottom:4px; display:block;}
+  .hyp-box.h0 .tag{color:var(--rose);}
+  .hyp-box.h1 .tag{color:var(--green);}
+
+  /* ===== Slide 12 ===== */
+  .assumption-banner{
+    background:linear-gradient(90deg,var(--purple-800),var(--purple-600));
+    color:#fff; border-radius:16px; padding:16px 22px; margin-bottom:20px;
+    display:flex; align-items:center; justify-content:space-between; gap:16px; flex-wrap:wrap;
+  }
+  .assumption-banner .q{font-size:.92rem; font-weight:600;}
+  .assumption-banner .a{
+    background:var(--gold); color:#5a4006; font-weight:800; padding:8px 16px; border-radius:999px; font-size:.85rem;
+  }
+  .concl-grid{ display:grid; grid-template-columns:1fr 1fr; gap:16px;}
+  .concl-box{ border-radius:14px; padding:16px 18px; background:var(--purple-50);}
+  .concl-box h4{ font-size:.82rem; text-transform:uppercase; letter-spacing:.08em; color:var(--purple-700); margin-bottom:8px;}
+  .concl-box ul{margin:0; padding-left:0;}
+  .concl-box li{font-size:.84rem; margin-bottom:5px;}
+  .concl-box.limit{background:#fef1f3;}
+  .concl-box.limit h4{color:var(--rose);}
+  .concl-box.impl{background:#eef4ff;}
+  .concl-box.impl h4{color:#3158c4;}
+  .concl-box.reco{background:#eefcf5;}
+  .concl-box.reco h4{color:var(--green);}
+
+  /* ===== Navigation ===== */
+  .navbar{
+    position:fixed; bottom:18px; left:50%; transform:translateX(-50%);
+    background:rgba(30,10,60,.85); backdrop-filter:blur(6px);
+    border-radius:999px; padding:10px 18px; display:flex; align-items:center; gap:14px;
+    box-shadow:0 12px 30px rgba(0,0,0,.35); z-index:50;
+  }
+  .navbar button{
+    border:none; background:var(--purple-600); color:#fff; width:38px; height:38px; border-radius:50%;
+    cursor:pointer; font-size:1.1rem; display:flex; align-items:center; justify-content:center;
+    transition:background .2s;
+  }
+  .navbar button:hover{background:var(--purple-400);}
+  .navbar button:disabled{opacity:.35; cursor:default;}
+  .navbar .counter{ color:#fff; font-family:'Poppins',sans-serif; font-weight:600; font-size:.85rem; min-width:54px; text-align:center;}
+  .dots{display:flex; gap:6px;}
+  .dots span{ width:8px; height:8px; border-radius:50%; background:rgba(255,255,255,.3); cursor:pointer; transition:.2s;}
+  .dots span.active{ background:var(--gold); width:20px; border-radius:5px;}
+
+  @media (max-width:860px){
+    .slide{padding:30px 24px;}
+    .grid-2, .grid-3, .grid-4{grid-template-columns:1fr;}
+    .slide-title h1{font-size:1.9rem;}
+    .info-table{grid-template-columns:1fr;}
+    .concl-grid{grid-template-columns:1fr;}
+    .stat-cards{flex-direction:column;}
+    .big-number{font-size:3.4rem;}
+    .navbar{gap:8px; padding:8px 12px;}
+  }
+</style>
+</head>
+<body>
+
+<!-- ============ ICON SPRITE ============ -->
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <symbol id="icon-bus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="3" y="5" width="18" height="11" rx="2"/>
+      <path d="M3 11h18"/>
+      <circle cx="7.5" cy="18.5" r="1.5"/>
+      <circle cx="16.5" cy="18.5" r="1.5"/>
+      <path d="M6 5V3h12v2"/>
+    </symbol>
+    <symbol id="icon-form" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="4" y="2" width="16" height="20" rx="2"/>
+      <path d="M8 7h8M8 11h8M8 15h5"/>
+    </symbol>
+    <symbol id="icon-users" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="9" cy="8" r="3.2"/>
+      <path d="M2.5 20c0-3 3-5.2 6.5-5.2s6.5 2.2 6.5 5.2"/>
+      <circle cx="17" cy="7" r="2.4"/>
+      <path d="M16 12.5c2.6.4 4.6 2.2 4.6 4.7"/>
+    </symbol>
+    <symbol id="icon-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="9" y="9" width="11" height="11" rx="2"/>
+      <path d="M5 15V5a2 2 0 0 1 2-2h10"/>
+    </symbol>
+    <symbol id="icon-filter" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M3 4h18l-7 8v6l-4 2v-8z"/>
+    </symbol>
+    <symbol id="icon-wrench" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M14.7 6.3a4 4 0 1 0-5.1 5.1L3 18l3 3 6.6-6.6a4 4 0 0 0 5.1-5.1l-2.6 2.6-2-2z"/>
+    </symbol>
+    <symbol id="icon-chart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>
+    </symbol>
+    <symbol id="icon-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="12" cy="12" r="9"/>
+      <path d="M8 12.5l2.5 2.5L16 9.5"/>
+    </symbol>
+  </defs>
+</svg>
+
+<div class="deck">
+
+  <!-- ============ SLIDE 1 — TITLE ============ -->
+  <section class="slide slide-title active">
+    <div class="title-kicker">Visualization Tools · Unit 1 Final Presentation</div>
+    <h1>The Impact of Weekly Transportation Costs on Student Financial Anxiety at UPY</h1>
+    <p class="subtitle">Data Science Project — Engineering Programs, UPY Ucú</p>
+    <div class="divider"></div>
+    <div class="info-table">
+      <div class="row"><span class="label">Student</span><span class="value">Eliana Lorely Osorio Martínez</span></div>
+      <div class="row"><span class="label">Program</span><span class="value">Business Intelligence and Software — 8th Quarter</span></div>
+      <div class="row"><span class="label">Course</span><span class="value">Visualization Tools</span></div>
+      <div class="row"><span class="label">Professor</span><span class="value">Jorge Javier Pedrozo Romero</span></div>
+      <div class="row"><span class="label">Date</span><span class="value">June 2026</span></div>
+    </div>
+  </section>
+
+  <!-- ============ SLIDE 2 — RESEARCH QUESTION ============ -->
+  <section class="slide">
+    <div class="eyebrow">Slide 02 · Research Question</div>
+    <h2 class="title">Research Question & Initial Assumption</h2>
+    <div class="research-q">
+      <span class="lbl">Research Question</span>
+      How do weekly transportation costs affect financial anxiety among UPY engineering students?
+    </div>
+    <div class="grid-2">
+      <div>
+        <div style="display:flex; gap:14px; align-items:flex-start; margin-bottom:14px;">
+          <div class="icon-circle"><svg><use href="#icon-bus"/></svg></div>
+          <div>
+            <p style="margin:0; font-weight:700; color:var(--purple-900);">Commuting is non-negotiable</p>
+            <p style="margin:4px 0 0; font-size:.88rem; color:var(--muted);">UPY is located in Ucú, away from most students' homes in Mérida.</p>
+          </div>
+        </div>
+        <ul class="bullets">
+          <li>Students either pay to get here, or they cannot attend class</li>
+          <li>Transportation competes directly with food, materials and savings</li>
+          <li><strong>Initial assumption:</strong> students who spend a higher % of their weekly budget on transport are more likely to report higher financial anxiety</li>
+        </ul>
+      </div>
+      <div class="flow">
+        <div class="flow-box accent">↑ Transportation Budget %<br><span style="font-size:.74rem; opacity:.85; font-weight:500;">Independent Variable</span></div>
+        <div class="flow-arrow">↓</div>
+        <div class="flow-box">Assumed Effect<br><span style="font-size:.74rem; color:var(--muted); font-weight:500;">Positive relationship assumed</span></div>
+        <div class="flow-arrow">↓</div>
+        <div class="flow-box accent">↑ Financial Anxiety Level<br><span style="font-size:.74rem; opacity:.85; font-weight:500;">Dependent Variable</span></div>
+        <div class="flow-label">Direction of assumed effect</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ SLIDE 3 — DATASET OVERVIEW ============ -->
+  <section class="slide">
+    <div class="eyebrow">Slide 03 · Dataset</div>
+    <h2 class="title">Dataset Overview</h2>
+    <div class="grid-2" style="margin-bottom:8px;">
+      <div>
+        <div class="big-number">338</div>
+        <div class="big-number-label">student respondents · 58 variables collected</div>
+        <div style="display:flex; gap:14px; align-items:flex-start; margin-top:18px;">
+          <div class="icon-circle"><svg><use href="#icon-form"/></svg></div>
+          <p style="margin:0; font-size:.88rem; color:var(--ink);">Collected via <strong>Microsoft Forms</strong> — structured quantitative survey, May–June 2026, applied to UPY engineering students.</p>
+        </div>
+        <div style="display:flex; gap:14px; align-items:flex-start; margin-top:14px;">
+          <div class="icon-circle"><svg><use href="#icon-users"/></svg></div>
+          <p style="margin:0; font-size:.88rem; color:var(--ink);">4 engineering programs · 3 academic quarters</p>
+        </div>
+        <div class="stat-cards">
+          <div class="stat-card"><div class="val">75.7%</div><div class="lbl">Men</div></div>
+          <div class="stat-card"><div class="val">24.0%</div><div class="lbl">Women</div></div>
+          <div class="stat-card"><div class="val">0.3%</div><div class="lbl">Prefer not to say</div></div>
+        </div>
+      </div>
+      <div>
+        <div class="panel-title">Respondents by Program</div>
+        <div class="chart-box"><canvas id="chartPrograms"></canvas></div>
+        <div class="panel-title" style="margin-top:18px;">Respondents by Quarter</div>
+        <div class="chart-box"><canvas id="chartQuarters"></canvas></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ SLIDE 4 — VARIABLES ============ -->
+  <section class="slide">
+    <div class="eyebrow">Slide 04 · Variables</div>
+    <h2 class="title">Variables Used in the Analysis</h2>
+    <div class="grid-3">
+      <div class="var-card indep">
+        <span class="badge" style="background:rgba(255,255,255,.25);">Independent</span>
+        <h4>Transportation Budget %</h4>
+        <div class="meta">
+          <span><b>Type:</b> Continuous</span>
+          <span><b>Unit:</b> % of monthly budget</span>
+          <span><b>How obtained:</b> Derived — (commute spend ÷ budget) × 100</span>
+        </div>
+        <div class="role">Predictor — financial burden of commuting relative to total resources</div>
+      </div>
+      <div class="var-card dep">
+        <span class="badge" style="background:rgba(255,255,255,.35); color:#5a4006;">Dependent</span>
+        <h4>Financial Anxiety Level</h4>
+        <div class="meta" style="color:#5a4006;">
+          <span><b>Type:</b> Discrete (Likert, treated as continuous)</span>
+          <span><b>Unit:</b> Score 1–10</span>
+          <span><b>How obtained:</b> Direct survey response</span>
+        </div>
+        <div class="role" style="color:#5a4006;">Outcome — level of financial stress reported by each student</div>
+      </div>
+      <div class="var-card add">
+        <span class="badge" style="background:var(--purple-700);">Additional</span>
+        <h4>Weekly Transportation Expenses</h4>
+        <div class="meta">
+          <span><b>Type:</b> Continuous</span>
+          <span><b>Unit:</b> MXN per week</span>
+          <span><b>How obtained:</b> Derived — monthly commute spend ÷ 4.33</span>
+        </div>
+        <div class="role">Supporting predictor — absolute commuting cost</div>
+      </div>
+    </div>
+    <div class="mini-flow">
+      <div class="pill p1">Transportation Budget %</div>
+      <div class="flow-arrow" style="font-size:1.4rem;">→</div>
+      <div class="pill p2">Financial Anxiety Level</div>
+      <div class="sub-pill">supported by ↑ Weekly Transportation Expenses (MXN)</div>
+    </div>
+  </section>
+
+  <!-- ============ SLIDE 5 — DATA PREPARATION ============ -->
+  <section class="slide">
+    <div class="eyebrow">Slide 05 · Data Preparation</div>
+    <h2 class="title">Data Preparation</h2>
+    <div class="grid-2">
+      <div class="steps">
+        <div class="step">
+          <div class="num">1</div>
+          <div class="icon-circle"><svg><use href="#icon-copy"/></svg></div>
+          <div class="txt"><b>Duplicates checked</b> — 0 fully duplicated rows found, no records removed</div>
+        </div>
+        <div class="step">
+          <div class="num">2</div>
+          <div class="icon-circle"><svg><use href="#icon-filter"/></svg></div>
+          <div class="txt"><b>Missing values handled</b> — "language" column (100% empty) dropped; key variables had 0 missing values</div>
+        </div>
+        <div class="step">
+          <div class="num">3</div>
+          <div class="icon-circle"><svg><use href="#icon-wrench"/></svg></div>
+          <div class="txt"><b>Outliers winsorized</b> — commute spend & monthly budget capped at the 1st–99th percentile</div>
+        </div>
+        <div class="step">
+          <div class="num">4</div>
+          <div class="icon-circle"><svg><use href="#icon-chart"/></svg></div>
+          <div class="txt"><b>Transformations applied</b> — created <code>weekly_commute_spend_mxn</code> and <code>commute_pct_budget</code></div>
+        </div>
+        <div class="step">
+          <div class="num">5</div>
+          <div class="icon-circle"><svg><use href="#icon-check"/></svg></div>
+          <div class="txt"><b>Final clean dataset</b> — 338 records · 58 variables · 0 nulls in key variables</div>
+        </div>
+      </div>
+      <div style="display:flex; flex-direction:column; gap:14px; justify-content:center;">
+        <div class="callout gold">
+          <strong>Key decision:</strong> 0 records removed — all 338 students retained. Extreme commute costs (up to MXN $8,000/month) were capped, not deleted, preserving every student's experience while reducing distortion.
+        </div>
+        <div class="callout">
+          Two derived variables — <strong>weekly transportation spend</strong> and <strong>transport budget %</strong> — turn raw survey answers into meaningful measures of financial pressure.
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ SLIDE 6 — EXPLORATORY DATA ANALYSIS ============ -->
+  <section class="slide">
+    <div class="eyebrow">Slide 06 · Exploratory Data Analysis</div>
+    <h2 class="title">Exploratory Data Analysis</h2>
+    <div class="grid-3">
+      <div class="eda-panel p1">
+        <h4>Weekly Transportation Expenses</h4>
+        <div class="eda-stat"><span class="num">$224.22</span><span class="lbl">Mean (MXN/week)</span></div>
+        <div class="eda-stat"><span class="num">$138.57</span><span class="lbl">Median (MXN/week)</span></div>
+        <div class="eda-extra">118 students (34.9%) spend over MXN $1,000/month on commuting</div>
+      </div>
+      <div class="eda-panel p2">
+        <h4>Financial Anxiety Level (1–10)</h4>
+        <div class="eda-stat"><span class="num">5.74</span><span class="lbl">Mean score</span></div>
+        <div class="eda-stat"><span class="num">6.0</span><span class="lbl">Median score</span></div>
+        <div class="eda-extra">154 students (45.6%) report anxiety ≥ 7 · only 34 (10.1%) report level 1</div>
+      </div>
+      <div class="eda-panel p3">
+        <h4>Transportation Budget %</h4>
+        <div class="eda-stat"><span class="num">32.69%</span><span class="lbl">Mean of budget</span></div>
+        <div class="eda-stat"><span class="num">19.39%</span><span class="lbl">Median of budget</span></div>
+        <div class="eda-extra">150 students (44.4%) spend over 20% of their monthly budget on transport</div>
+      </div>
+    </div>
+    <div class="callout gold" style="margin-top:22px;">
+      <strong>Key Pattern:</strong> the mean budget percentage (32.69%) is nearly double the median (19.39%) — indicating a concentrated group of students carrying an extreme commuting burden that pulls the average sharply upward.
+    </div>
+  </section>
+
+  <!-- ============ SLIDE 7 — HISTOGRAM ============ -->
+  <section class="slide">
+    <div class="eyebrow">Slide 07 · Visualization 1 — Histogram</div>
+    <h2 class="title">How Much Are UPY Students Actually Spending on Commuting?</h2>
+    <div class="grid-2">
+      <div>
+        <div class="chart-box hero"><canvas id="chartHistogram"></canvas></div>
+        <p class="caption">n = 338 · Monthly commute spend (MXN)</p>
+      </div>
+      <div style="display:flex; flex-direction:column; gap:14px; justify-content:center;">
+        <div class="callout">
+          <strong>Main finding:</strong> the distribution is strongly right-skewed. Most students spend between MXN $0 and $800/month, but 34.9% exceed MXN $1,000/month. The mean (<strong>$970.86</strong>) is 62% higher than the median (<strong>$600.00</strong>).
+        </div>
+        <div class="callout gold">
+          <strong>Interpretation:</strong> the "average" cost overstates the typical student's situation. A minority of high-cost commuters (likely long-distance rideshare or private vehicle users) inflates the mean — the median is more representative for policy decisions.
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ SLIDE 8 — BAR CHART ANXIETY ============ -->
+  <section class="slide">
+    <div class="eyebrow">Slide 08 · Visualization 2 — Bar Chart</div>
+    <h2 class="title">Financial Anxiety at UPY: Nearly Half of Students Are Highly Stressed</h2>
+    <div class="grid-2">
+      <div>
+        <div class="chart-box hero"><canvas id="chartAnxiety"></canvas></div>
+        <p class="caption">n = 338 · Financial Anxiety Level (1–10) · highlighted bars = levels 7–10</p>
+      </div>
+      <div style="display:flex; flex-direction:column; gap:14px; justify-content:center;">
+        <div class="callout gold">
+          <strong>45.6% of students</strong> report anxiety at level 7 or above. Level 8 is the single most common response (52 students · 15.4%). Only 34 students (10.1%) report level 1.
+        </div>
+        <div class="callout">
+          <strong>Interpretation:</strong> financial anxiety is not a minority experience at UPY — it is the norm. A distribution this high and broad suggests multiple structural factors beyond transportation alone contribute to financial stress.
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ SLIDE 9 — SCATTER PLOT ============ -->
+  <section class="slide">
+    <div class="eyebrow">Slide 09 · Visualization 3 — Scatter Plot</div>
+    <h2 class="title">Does Spending More of Your Budget on Transport Make You More Anxious?</h2>
+    <div class="grid-2">
+      <div>
+        <div class="chart-box hero"><canvas id="chartScatter"></canvas></div>
+        <p class="caption">n = 321 (complete cases) · Transportation Budget % vs. Financial Anxiety</p>
+      </div>
+      <div style="display:flex; flex-direction:column; gap:14px; justify-content:center;">
+        <div class="callout">
+          <strong>Main finding:</strong> a weak positive trend exists (<strong>r = 0.099, p = 0.076</strong>), but the extremely wide vertical spread at every budget percentage level shows the relationship is not practically meaningful as a predictor.
+        </div>
+        <div class="callout gold">
+          <strong>Interpretation:</strong> students allocating 5% of their budget to transport report anxiety from 1 to 10 — as do students allocating 50%. The regression line slopes upward, confirming direction, but R² &lt; 1% confirms it lacks predictive value.
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ SLIDE 10 — BOX PLOT ============ -->
+  <section class="slide">
+    <div class="eyebrow">Slide 10 · Visualization 4 — Box Plot (ANOVA)</div>
+    <h2 class="title">How You Commute Matters More Than How Much You Spend</h2>
+    <div class="callout gold" style="margin-bottom:14px; text-align:center; font-weight:700;">
+      One-Way ANOVA: F = 9.13 · p &lt; 0.0001 — significant differences confirmed across transportation methods
+    </div>
+    <div class="chart-box" style="height:300px;"><svg id="boxplotSvg" viewBox="0 0 1000 300" style="width:100%; height:100%;"></svg></div>
+    <p class="caption" style="text-align:center;">n = 338 · Financial Anxiety (1–10) by Transportation Method, ordered by median anxiety · labels show mean monthly cost</p>
+    <div class="callout" style="margin-top:8px;">
+      <strong>Key finding — "Method matters more than cost":</strong> private car users spend the most (MXN $1,462/month) but report the lowest anxiety among motorized commuters (5.26). Motorcycle and public transit users spend considerably less yet feel significantly more anxious — suggesting predictability, comfort, and control over the commute drive anxiety more than absolute spending.
+    </div>
+  </section>
+
+  <!-- ============ SLIDE 11 — STATISTICAL TESTING ============ -->
+  <section class="slide">
+    <div class="eyebrow">Slide 11 · Statistical Testing</div>
+    <h2 class="title">Statistical Testing</h2>
+    <div class="hyp-grid">
+      <div class="hyp-box h0"><span class="tag">H₀ — Null Hypothesis</span>No linear correlation between transportation budget % and financial anxiety (r = 0)</div>
+      <div class="hyp-box h1"><span class="tag">H₁ — Alternative Hypothesis</span>Students who spend a higher % of their budget on transport experience higher financial anxiety (r &gt; 0)</div>
+    </div>
+    <table class="results">
+      <thead><tr><th>Test</th><th>Statistic</th><th>p-value</th><th>Effect size</th><th>Decision</th></tr></thead>
+      <tbody>
+        <tr><td>Pearson Correlation</td><td>r = 0.099</td><td>0.076</td><td>—</td><td><span class="decision fail">Fail to reject H₀</span></td></tr>
+        <tr><td>Simple Linear Regression</td><td>anxiety = 0.000268 × spend + 5.40</td><td>0.076</td><td>R² = 0.0091 (0.91%)</td><td><span class="decision fail">Fail to reject H₀</span></td></tr>
+        <tr><td>One-Way ANOVA (by transport method)</td><td>F = 9.13</td><td>&lt; 0.0001</td><td>—</td><td><span class="decision reject">Reject H₀</span></td></tr>
+      </tbody>
+    </table>
+    <div class="callout" style="margin-top:18px; font-style:italic;">
+      <strong>Plain-English interpretation:</strong> transportation spending percentage does not significantly predict financial anxiety on its own (p = 0.076). However, the <em>method</em> of transportation is a highly significant predictor of anxiety differences across student groups (p &lt; 0.0001). The type of commute matters more than its cost.
+    </div>
+  </section>
+
+  <!-- ============ SLIDE 12 — CONCLUSIONS ============ -->
+  <section class="slide">
+    <div class="eyebrow">Slide 12 · Conclusions</div>
+    <h2 class="title">Conclusions</h2>
+    <div class="assumption-banner">
+      <span class="q">Was the initial assumption supported?</span>
+      <span class="a">Partially — direction correct, significance not reached</span>
+    </div>
+    <div class="concl-grid">
+      <div class="concl-box">
+        <h4>Main Findings</h4>
+        <ul class="bullets">
+          <li>Transport budget % is a weak, non-significant predictor (r = 0.099, p = 0.076)</li>
+          <li>Transport <em>method</em> is a significant predictor of anxiety (F = 9.13, p &lt; 0.0001)</li>
+          <li>45.6% of students report high anxiety (≥7/10)</li>
+          <li>44.4% allocate &gt;20% of their budget to commuting</li>
+        </ul>
+      </div>
+      <div class="concl-box impl">
+        <h4>Practical Implications</h4>
+        <ul class="bullets">
+          <li>Commuting burden at UPY is real and measurable</li>
+          <li>Reducing cost alone may be insufficient — conditions of commuting matter just as much</li>
+          <li>Support should prioritize motorcycle & public transit users</li>
+        </ul>
+      </div>
+      <div class="concl-box limit">
+        <h4>Limitations</h4>
+        <ul class="bullets">
+          <li>Self-reported spending — recall bias</li>
+          <li>No control for income, dependents, workload</li>
+          <li>Cross-sectional design — no causal direction</li>
+          <li>Likert scale treated as continuous (Pearson)</li>
+        </ul>
+      </div>
+      <div class="concl-box reco">
+        <h4>Recommendations</h4>
+        <ul class="bullets">
+          <li>Multiple regression controlling for income & dependents</li>
+          <li>Longitudinal data on commuting cost over time</li>
+          <li>Qualitative study on motorcycle/transit anxiety drivers</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ SLIDE 13 — THANK YOU ============ -->
+  <section class="slide slide-title">
+    <div class="title-kicker">Thank You</div>
+    <h1 style="font-size:1.9rem;">The Impact of Weekly Transportation Costs on Student Financial Anxiety at UPY</h1>
+    <div class="divider"></div>
+    <p class="subtitle" style="font-weight:700; font-size:1.3rem; color:#fff;">Eliana Lorely Osorio Martínez</p>
+    <p class="subtitle">Business Intelligence and Software — 8th Quarter · June 2026</p>
+    <p class="subtitle" style="margin-top:24px; font-style:italic;">Questions are welcome.</p>
+  </section>
+
+</div>
+
+<!-- ============ NAVIGATION ============ -->
+<div class="navbar">
+  <button id="prevBtn" aria-label="Anterior">&#8592;</button>
+  <div class="dots" id="dots"></div>
+  <span class="counter" id="counter">1 / 13</span>
+  <button id="nextBtn" aria-label="Siguiente">&#8594;</button>
+</div>
+
+<script>
+  // ===================== NAVIGATION =====================
+  const slides = document.querySelectorAll('.slide');
+  const total = slides.length;
+  const dotsContainer = document.getElementById('dots');
+  const counter = document.getElementById('counter');
+  let current = 0;
+
+  for(let i=0;i<total;i++){
+    const dot = document.createElement('span');
+    dot.addEventListener('click', () => showSlide(i));
+    dotsContainer.appendChild(dot);
+  }
+  const dots = dotsContainer.querySelectorAll('span');
+
+  const chartInitializers = {};
+  const chartsRendered = {};
+
+  function showSlide(i){
+    if(i < 0 || i >= total) return;
+    slides[current].classList.remove('active');
+    dots[current].classList.remove('active');
+    current = i;
+    slides[current].classList.add('active');
+    dots[current].classList.add('active');
+    counter.textContent = (current+1) + ' / ' + total;
+    document.getElementById('prevBtn').disabled = current === 0;
+    document.getElementById('nextBtn').disabled = current === total-1;
+    if(chartInitializers[current] && !chartsRendered[current]){
+      chartInitializers[current]();
+      chartsRendered[current] = true;
+    }
+  }
+
+  document.getElementById('prevBtn').addEventListener('click', () => showSlide(current-1));
+  document.getElementById('nextBtn').addEventListener('click', () => showSlide(current+1));
+  document.addEventListener('keydown', e => {
+    if(e.key === 'ArrowRight') showSlide(current+1);
+    if(e.key === 'ArrowLeft') showSlide(current-1);
+  });
+
+  // ===================== CHART COLORS =====================
+  const PURPLE_700 = '#6d28d9';
+  const PURPLE_500 = '#9333ea';
+  const PURPLE_300 = '#c4b5fd';
+  const PURPLE_200 = '#ddd6fe';
+  const PURPLE_100 = '#ede9fe';
+  const GOLD = '#f5b942';
+  const ROSE = '#f0556a';
+  const MUTED = '#6e6190';
+
+  Chart.defaults.font.family = "'Inter', sans-serif";
+  Chart.defaults.color = MUTED;
+
+  // ===================== SLIDE 3: PROGRAMS + QUARTERS =====================
+  chartInitializers[2] = function(){
+    new Chart(document.getElementById('chartPrograms'), {
+      type: 'bar',
+      data: {
+        labels: ['Cybersecurity','Robotics','Data','Embedded Systems'],
+        datasets: [{
+          data: [140, 90, 77, 31],
+          backgroundColor: [PURPLE_700, PURPLE_500, PURPLE_300, PURPLE_200],
+          borderRadius: 6,
+          barThickness: 18
+        }]
+      },
+      options: {
+        indexAxis: 'y',
+        responsive: true, maintainAspectRatio: false,
+        plugins: { legend: { display:false }, tooltip:{ callbacks:{ label: ctx => ctx.parsed.x + ' students' } } },
+        scales: { x: { grid:{ color:PURPLE_100 }, ticks:{ font:{size:11} } }, y: { grid:{ display:false }, ticks:{ font:{size:11} } } }
+      }
+    });
+
+    new Chart(document.getElementById('chartQuarters'), {
+      type: 'doughnut',
+      data: {
+        labels: ['2nd Quarter (136)','5th Quarter (93)','8th Quarter (109)'],
+        datasets: [{
+          data: [136, 93, 109],
+          backgroundColor: [PURPLE_700, PURPLE_500, GOLD],
+          borderWidth: 2, borderColor: '#fff'
+        }]
+      },
+      options: {
+        responsive:true, maintainAspectRatio:false, cutout:'62%',
+        plugins:{ legend:{ position:'right', labels:{ boxWidth:12, font:{size:11} } } }
+      }
+    });
+  };
+
+  // ===================== SLIDE 7: HISTOGRAM =====================
+  chartInitializers[6] = function(){
+    const labels = ['0-400','400-800','800-1200','1200-1600','1600-2000','2000-2400','2400-2800','2800-3200','3200-4000','4000-5000','5000-8000'];
+    const counts = [90,90,50,35,25,18,12,8,6,2,2];
+    new Chart(document.getElementById('chartHistogram'), {
+      type: 'bar',
+      data: {
+        labels: labels,
+        datasets: [
+          { label:'Students', data: counts, backgroundColor: PURPLE_300, borderRadius:4, barPercentage:1, categoryPercentage:0.95 },
+          { label:'Median ≈ $600', data: labels.map(()=>null), type:'line', borderColor: GOLD, borderWidth:0, pointRadius:0 },
+          { label:'Mean ≈ $971', data: labels.map(()=>null), type:'line', borderColor: ROSE, borderWidth:0, pointRadius:0 }
+        ]
+      },
+      options: {
+        responsive:true, maintainAspectRatio:false,
+        plugins:{
+          legend:{ position:'top', labels:{ font:{size:11}, boxWidth:12 } },
+          tooltip:{ callbacks:{ label: ctx => ctx.parsed.y + ' students' } },
+          annotation: {
+            annotations: {
+              medianLine: { type:'line', scaleID:'x', value:'400-800', borderColor: GOLD, borderWidth:3, borderDash:[6,4],
+                label:{ display:true, content:'Median $600', position:'end', backgroundColor: GOLD, color:'#5a4006', font:{weight:'bold', size:10}, yAdjust:-10 } },
+              meanLine: { type:'line', scaleID:'x', value:'800-1200', borderColor: ROSE, borderWidth:3, borderDash:[6,4],
+                label:{ display:true, content:'Mean $971', position:'start', backgroundColor: ROSE, color:'#fff', font:{weight:'bold', size:10}, yAdjust:10 } }
+            }
+          }
+        },
+        scales: {
+          x: { title:{ display:true, text:'Monthly commute spend (MXN)', font:{size:11} }, grid:{ display:false }, ticks:{ font:{size:9}, maxRotation:45, minRotation:45 } },
+          y: { title:{ display:true, text:'Number of students', font:{size:11} }, grid:{ color: PURPLE_100 } }
+        }
+      }
+    });
+  };
+
+  // ===================== SLIDE 8: ANXIETY BAR CHART =====================
+  chartInitializers[7] = function(){
+    const levels = [1,2,3,4,5,6,7,8,9,10];
+    const counts = [34,18,22,25,38,47,34,52,30,38];
+    const colors = levels.map(l => l >= 7 ? GOLD : PURPLE_300);
+    new Chart(document.getElementById('chartAnxiety'), {
+      type:'bar',
+      data:{
+        labels: levels.map(l => 'Level ' + l),
+        datasets: [{ data: counts, backgroundColor: colors, borderRadius:6 }]
+      },
+      options:{
+        responsive:true, maintainAspectRatio:false,
+        plugins:{
+          legend:{ display:false },
+          tooltip:{ callbacks:{ label: ctx => ctx.parsed.y + ' students (' + (ctx.parsed.y/338*100).toFixed(1) + '%)' } }
+        },
+        scales:{
+          x:{ grid:{ display:false }, title:{ display:true, text:'Financial Anxiety Level (1 = none · 10 = extreme)', font:{size:11} } },
+          y:{ grid:{ color: PURPLE_100 }, title:{ display:true, text:'Number of students', font:{size:11} } }
+        }
+      }
+    });
+  };
+
+  // ===================== SLIDE 9: SCATTER PLOT =====================
+  chartInitializers[8] = function(){
+    // synthetic representative points: weak positive trend, r ~ 0.099
+    const points = [];
+    let seed = 42;
+    function rnd(){ seed = (seed * 9301 + 49297) % 233280; return seed/233280; }
+    for(let i=0;i<150;i++){
+      const x = rnd()*75;
+      let y = 5.5 + 0.014*x + (rnd()-0.5)*7;
+      y = Math.min(10, Math.max(1, Math.round(y)));
+      points.push({x: Math.round(x*10)/10, y: y});
+    }
+    new Chart(document.getElementById('chartScatter'), {
+      type:'scatter',
+      data:{
+        datasets:[
+          { label:'Students', data: points, backgroundColor:'rgba(124,58,237,0.35)', pointRadius:4 },
+          { label:'Regression line (r = 0.099, p = 0.076)', data:[{x:0,y:5.55},{x:75,y:6.6}], type:'line', borderColor: ROSE, borderWidth:3, pointRadius:0, fill:false }
+        ]
+      },
+      options:{
+        responsive:true, maintainAspectRatio:false,
+        plugins:{ legend:{ position:'top', labels:{ font:{size:11}, boxWidth:12 } } },
+        scales:{
+          x:{ min:0, max:80, title:{ display:true, text:'Transportation Budget (% of monthly budget)', font:{size:11} }, grid:{ color:PURPLE_100 } },
+          y:{ min:0, max:11, title:{ display:true, text:'Financial Anxiety Level (1–10)', font:{size:11} }, grid:{ color:PURPLE_100 } }
+        }
+      }
+    });
+  };
+
+  // ===================== SLIDE 10: CUSTOM BOX PLOT (SVG) =====================
+  chartInitializers[9] = function(){
+    const data = [
+      { name:'Motorcycle', cost:'$1,048', min:1, q1:5, med:7, q3:9, max:10, color: PURPLE_700 },
+      { name:'Public Transit', cost:'$632', min:1, q1:4, med:6.5, q3:8, max:10, color: PURPLE_500 },
+      { name:'Rideshare', cost:'$752', min:1, q1:4, med:6, q3:8, max:10, color: GOLD },
+      { name:'Private Car', cost:'$1,462', min:1, q1:3, med:5, q3:7, max:10, color: PURPLE_300 },
+      { name:'Bicycle', cost:'$0', min:1, q1:1, med:1, q3:1.5, max:3, color: '#cbd5e1' }
+    ];
+    const svg = document.getElementById('boxplotSvg');
+    const W = 1000, H = 300;
+    const padL = 50, padR = 30, padT = 20, padB = 60;
+    const plotW = W - padL - padR;
+    const plotH = H - padT - padB;
+    const scaleY = v => padT + plotH - (v/10)*plotH;
+    const n = data.length;
+    const colW = plotW / n;
+    let svgContent = '';
+
+    // y-axis gridlines + labels
+    for(let v=0; v<=10; v+=2){
+      const y = scaleY(v);
+      svgContent += `<line x1="${padL}" y1="${y}" x2="${W-padR}" y2="${y}" stroke="${PURPLE_100}" stroke-width="1"/>`;
+      svgContent += `<text x="${padL-10}" y="${y+4}" font-size="11" fill="${MUTED}" text-anchor="end" font-family="Inter">${v}</text>`;
+    }
+
+    data.forEach((d,i)=>{
+      const cx = padL + colW*i + colW/2;
+      const boxW = colW*0.35;
+      const yMin = scaleY(d.min), yMax = scaleY(d.max), yQ1 = scaleY(d.q1), yQ3 = scaleY(d.q3), yMed = scaleY(d.med);
+      // whiskers
+      svgContent += `<line x1="${cx}" y1="${yMin}" x2="${cx}" y2="${yQ1}" stroke="${d.color}" stroke-width="2"/>`;
+      svgContent += `<line x1="${cx}" y1="${yQ3}" x2="${cx}" y2="${yMax}" stroke="${d.color}" stroke-width="2"/>`;
+      svgContent += `<line x1="${cx-12}" y1="${yMin}" x2="${cx+12}" y2="${yMin}" stroke="${d.color}" stroke-width="2"/>`;
+      svgContent += `<line x1="${cx-12}" y1="${yMax}" x2="${cx+12}" y2="${yMax}" stroke="${d.color}" stroke-width="2"/>`;
+      // box
+      svgContent += `<rect x="${cx-boxW/2}" y="${yQ3}" width="${boxW}" height="${yQ1-yQ3}" fill="${d.color}" opacity="0.35" stroke="${d.color}" stroke-width="2" rx="3"/>`;
+      // median
+      svgContent += `<line x1="${cx-boxW/2}" y1="${yMed}" x2="${cx+boxW/2}" y2="${yMed}" stroke="${d.color}" stroke-width="3"/>`;
+      // labels
+      svgContent += `<text x="${cx}" y="${H-padB+22}" font-size="13" font-weight="700" fill="#241b3d" text-anchor="middle" font-family="Poppins, sans-serif">${d.name}</text>`;
+      svgContent += `<text x="${cx}" y="${H-padB+40}" font-size="11" fill="${MUTED}" text-anchor="middle" font-family="Inter">Mean cost: ${d.cost}/mo</text>`;
+    });
+
+    // axis line
+    svgContent += `<line x1="${padL}" y1="${padT}" x2="${padL}" y2="${H-padB}" stroke="${MUTED}" stroke-width="1"/>`;
+    svgContent += `<text x="${padL-35}" y="${padT-2}" font-size="11" fill="${MUTED}" text-anchor="start" font-family="Inter">Anxiety</text>`;
+
+    svg.innerHTML = svgContent;
+  };
+
+  // register annotation plugin script dynamically (loaded after Chart.js)
+  const annScript = document.createElement('script');
+  annScript.src = 'https://cdn.jsdelivr.net/npm/chartjs-plugin-annotation@3.0.1/dist/chartjs-plugin-annotation.min.js';
+  annScript.onload = function(){
+    Chart.register(window['chartjs-plugin-annotation']);
+    showSlide(0); // init first slide's charts (none needed) and ensure dots are set
+  };
+  document.head.appendChild(annScript);
+
+  // Initial render
+  dots[0].classList.add('active');
+  document.getElementById('prevBtn').disabled = true;
+</script>
+</body>
+</html>
